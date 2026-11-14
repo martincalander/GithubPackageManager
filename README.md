@@ -8,7 +8,6 @@ See which installed Unity packages are Git submodules and where your packages
 come from, directly in Unity's Package Manager.
 
 <p align="center">
-  <a href="https://github.com/martincalander/GithubPackageManager/actions/workflows/ci.yml"><img alt="Sanity Checks" src="https://github.com/martincalander/GithubPackageManager/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/martincalander/GithubPackageManager/releases"><img alt="Published release" src="https://img.shields.io/github/v/release/martincalander/GithubPackageManager"></a>
   <img alt="Editor only" src="https://img.shields.io/badge/scope-Editor%20only-555">
   <a href="LICENSE.md"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue"></a>

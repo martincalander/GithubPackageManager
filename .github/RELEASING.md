@@ -2,7 +2,10 @@
 
 This guide is for maintainers publishing a GitHub release for the UPM package.
 Releases follow [Semantic Versioning](https://semver.org/) and are produced by
-the [Publish Release workflow](workflows/release.yml).
+the Publish Release workflow.
+
+The workflows were removed on 2026-11-14 while CI is off. Restore
+`.github/workflows/release.yml` from Git history before following this guide.
 
 Version `0.9.0` introduces the renamed package and simplified
 status-and-sources implementation. The lifecycle test correction is recorded in

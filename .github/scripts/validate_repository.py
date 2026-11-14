@@ -163,8 +163,6 @@ def check_required_files() -> None:
         "ThirdParty/CoreCLR/GithubPackageManager.Harmony.dll",
         "ThirdParty/CoreCLR/GithubPackageManager.Harmony.dll.meta",
         "Tests/Editor/MartinCalander.GithubPackageManager.Editor.Tests.asmdef",
-        ".github/workflows/ci.yml",
-        ".github/workflows/release.yml",
         ".github/scripts/coreclr_harmony_artifacts.json",
         ".github/ISSUE_TEMPLATE/support_request.yml",
         ".github/REPOSITORY_SETUP.md",
