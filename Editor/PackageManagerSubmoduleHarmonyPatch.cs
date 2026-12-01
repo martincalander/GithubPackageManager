@@ -123,8 +123,10 @@ namespace MartinCalander.GithubPackageManager.Editor
                     bool refresh = !method.IsStatic && method.Name == "Refresh" && method.ReturnType == typeof(void);
                     bool factory = method.IsStatic && method.Name == "CreateTagLabel" &&
                                    typeof(VisualElement).IsAssignableFrom(method.ReturnType);
+                    // Harmony patches only the declared method, so resolve an inherited Refresh to its base type.
                     if (!method.IsGenericMethod && validArguments && (refresh || factory))
-                        yield return method;
+                        yield return method.ReflectedType == method.DeclaringType ? method :
+                            (MethodInfo)MethodBase.GetMethodFromHandle(method.MethodHandle, method.DeclaringType.TypeHandle);
                 }
             }
         }
@@ -402,11 +404,7 @@ namespace MartinCalander.GithubPackageManager.Editor
             PackageManagerSubmoduleActions.RemoveMenus();
             if (harmony == null)
                 return;
-#if ENABLE_CORECLR
-            harmony.UnpatchSelf();
-#else
             harmony.UnpatchAll(HarmonyId);
-#endif
             harmony = null;
         }
     }

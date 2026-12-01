@@ -30,7 +30,7 @@ class HarmonyArtifactTests(unittest.TestCase):
         self.original_meta = Path(f"{validator.ROOT / self.relative}.meta").read_text()
         self.meta.write_text(self.original_meta)
         (self.root / "Third Party Notices.md").write_text(
-            f"HarmonyX 2.16.1\n{self.relative}\n{self.digest}\n"
+            f"Harmony 2.4.2\n{self.relative}\n{self.digest}\n"
         )
         self.errors: list[str] = []
         root_patch = patch.object(validator, "ROOT", self.root)
@@ -42,7 +42,7 @@ class HarmonyArtifactTests(unittest.TestCase):
 
     def validate(self, constraint: str = "ENABLE_CORECLR") -> None:
         validator.check_harmony_variant(
-            self.relative, "HarmonyX 2.16.1", self.digest, constraint
+            self.relative, "Harmony 2.4.2", self.digest, constraint
         )
 
     def test_editor_only_variant_accepts_omitted_disabled_platforms(self) -> None:
@@ -88,7 +88,7 @@ class HarmonyArtifactTests(unittest.TestCase):
         self.assertTrue(any("explicit-reference" in error for error in self.errors))
 
 
-class HarmonyCecilDependencyTests(unittest.TestCase):
+class HarmonyPluginContractTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -123,26 +123,9 @@ class HarmonyCecilDependencyTests(unittest.TestCase):
         self.addCleanup(root_patch.stop)
         self.addCleanup(errors_patch.stop)
 
-    def test_complete_audited_dependency_set_is_valid(self) -> None:
+    def test_audited_plugin_set_is_valid(self) -> None:
         validator.check_harmony_plugin_contract()
         self.assertEqual(self.errors, [])
-
-    def test_rejects_each_missing_cecil_companion(self) -> None:
-        for companion in ("Mdb", "Pdb", "Rocks"):
-            with self.subTest(companion=companion):
-                self.errors.clear()
-                relative = (
-                    "ThirdParty/CoreCLR/GithubPackageManager."
-                    f"Mono.Cecil.{companion}.dll"
-                )
-                dll = self.root / relative
-                original = dll.read_bytes()
-                dll.unlink()
-                validator.check_harmony_plugin_contract()
-                self.assertEqual(self.errors, [
-                    f"Required Harmony plugin or metadata missing: {relative}"
-                ])
-                dll.write_bytes(original)
 
 
 if __name__ == "__main__":

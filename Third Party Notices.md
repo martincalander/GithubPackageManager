@@ -5,10 +5,9 @@ below. Git remains an external tool supplied separately by the user.
 
 ## Bundled Software
 
-### Harmony 2.4.1 and HarmonyX 2.16.1
+### Harmony 2.4.1 and Harmony 2.4.2
 
-- Projects: [Harmony](https://github.com/pardeike/Harmony) and
-  [HarmonyX](https://github.com/BepInEx/HarmonyX)
+- Project: [Harmony](https://github.com/pardeike/Harmony)
 - License: MIT License
 - Role: Editor-only patches for specific Unity Package Manager methods
 
@@ -22,76 +21,42 @@ in the official [Lib.Harmony 2.4.1 package](https://www.nuget.org/packages/Lib.H
 353daafec180bb8e7bbe4da78f2a7cdc78067392e3a4e79dc8e7af295f2371e6
 ```
 
-The following unmodified upstream DLLs require `ENABLE_CORECLR`. All are
-explicitly referenced Editor-only plugins and are excluded from players. Only
-their filenames are changed. No dependencies are merged or source-patched.
-This selection does not expand the package's validated Unity version matrix.
+`ThirdParty/CoreCLR/GithubPackageManager.Harmony.dll` is Harmony 2.4.2 for
+.NET 10 and requires `ENABLE_CORECLR`. It is the unmodified
+`lib/net10.0/0Harmony.dll` from the official
+[Lib.Harmony 2.4.2 package](https://www.nuget.org/packages/Lib.Harmony/2.4.2).
+Only its filename is changed. It is an explicitly referenced Editor-only plugin
+and is excluded from players. This selection does not expand the package's
+validated Unity version matrix.
 
-| Component | Upstream package | Target framework |
-| --- | --- | --- |
-| HarmonyX 2.16.1 | [HarmonyX 2.16.1](https://www.nuget.org/packages/HarmonyX/2.16.1) | `netstandard2.0` |
-| MonoMod.RuntimeDetour 25.3.4 | [MonoMod.RuntimeDetour 25.3.4](https://www.nuget.org/packages/MonoMod.RuntimeDetour/25.3.4) | `netstandard2.1` |
-| MonoMod.Core 1.3.4 | [MonoMod.Core 1.3.4](https://www.nuget.org/packages/MonoMod.Core/1.3.4) | `netstandard2.1` |
-| MonoMod.Iced 1.3.4 | [MonoMod.Core 1.3.4](https://www.nuget.org/packages/MonoMod.Core/1.3.4) | `netstandard2.1` |
-| MonoMod.Utils 25.0.12 | [MonoMod.Utils 25.0.12](https://www.nuget.org/packages/MonoMod.Utils/25.0.12) | `netstandard2.1` |
-| MonoMod.Backports 1.1.2 | [MonoMod.Backports 1.1.2](https://www.nuget.org/packages/MonoMod.Backports/1.1.2) | `netstandard2.1` |
-| MonoMod.ILHelpers 1.1.0 | [MonoMod.ILHelpers 1.1.0](https://www.nuget.org/packages/MonoMod.ILHelpers/1.1.0) | `netstandard2.1` |
-| Mono.Cecil 0.11.6 | [Mono.Cecil 0.11.6](https://www.nuget.org/packages/Mono.Cecil/0.11.6) | `netstandard2.0` |
-| Mono.Cecil.Mdb 0.11.6 | [Mono.Cecil 0.11.6](https://www.nuget.org/packages/Mono.Cecil/0.11.6) | `netstandard2.0` |
-| Mono.Cecil.Pdb 0.11.6 | [Mono.Cecil 0.11.6](https://www.nuget.org/packages/Mono.Cecil/0.11.6) | `netstandard2.0` |
-| Mono.Cecil.Rocks 0.11.6 | [Mono.Cecil 0.11.6](https://www.nuget.org/packages/Mono.Cecil/0.11.6) | `netstandard2.0` |
-
-The .NET Standard 2.1 MonoMod builds avoid the Span backport used by their
-.NET Standard 2.0 builds. The latter fails while enumerating macOS modules on
-.NET 10. HarmonyX supplies a .NET Standard API that Unity's current Editor
-compiler can reference, while its detour dependencies support the .NET 10
-runtime.
-
-Unity 7000.0.0a7 loads Mono.Cecil 0.11.6.0 for this configuration, including
-consumers of the lower 0.11.5.0 assembly shipped in Unity's
-`com.unity.nuget.mono-cecil` package. The matching Mdb and Pdb symbol readers and
-Rocks extensions are included so all four Cecil assemblies use version
-0.11.6.0. The older 0.11.5.0 symbol readers have incompatible interface methods
-and fail type loading against Cecil 0.11.6.0 during a cold Editor start. The
-package filename prefix prevents an importer filename collision; it does not
-change the assembly identity.
+Both binaries are byte-identical to the Harmony builds that Minimal Editor
+ships. Unity 7000.0.0a23 references every Editor plugin from one MSBuild
+entry-point project, and two different assemblies named `0Harmony` cannot be
+compiled together. Shipping the same build lets both packages share one Harmony.
 
 #### CoreCLR Artifact Provenance
 
-The DLLs are extracted from the exact official NuGet packages above. The
+The DLL is extracted from the exact official NuGet package above. The
 [artifact manifest](https://github.com/martincalander/GithubPackageManager/blob/main/.github/scripts/coreclr_harmony_artifacts.json)
-records download URLs, archive SHA-256 values, source paths, and DLL SHA-256
-values. Repository validation checks the packaged DLL hashes and importer
-constraints.
+records the download URL, archive SHA-256, source path, and DLL SHA-256.
+Repository validation checks the packaged DLL hash and importer constraints.
 
 | Packaged file | SHA-256 |
 | --- | --- |
-| `ThirdParty/CoreCLR/GithubPackageManager.Harmony.dll` | `70e7647876b6c3d874ea99b56627a95d1dce2e1dd791981a002578a2febc9bbd` |
-| `ThirdParty/CoreCLR/GithubPackageManager.MonoMod.RuntimeDetour.dll` | `c186cc37e3cc3368540d0c2857b20c4f59cd1ddfe5c58c460f69a76a3e68c42d` |
-| `ThirdParty/CoreCLR/GithubPackageManager.MonoMod.Core.dll` | `6b06ad52612efd0534660f9ff4b68dcee685f5d604ff6ebe281f9041329c4376` |
-| `ThirdParty/CoreCLR/GithubPackageManager.MonoMod.Iced.dll` | `42d9fc0cc12b37a61c832fca5768f62bd4d429890d34ba5c1acc30e150a99ffe` |
-| `ThirdParty/CoreCLR/GithubPackageManager.MonoMod.Utils.dll` | `19f8df7d0d8ab311ad7f3a134beb82a87d4f1d26f9708b0bdd653f787dbf21a0` |
-| `ThirdParty/CoreCLR/GithubPackageManager.MonoMod.Backports.dll` | `b3fc7aac52ffe6579ae1009a285a3d892b167151b0e18b5c1066ccb88e8b44a4` |
-| `ThirdParty/CoreCLR/GithubPackageManager.MonoMod.ILHelpers.dll` | `a13590452f2bdf72718f43b410f43e110f273fce57fabd58ac5043a59b9be049` |
-| `ThirdParty/CoreCLR/GithubPackageManager.Mono.Cecil.dll` | `831dca77470d85cb6ffbea3072daa7a3df5b7c9fcfd9c3f43674a9be99d4bfcf` |
-| `ThirdParty/CoreCLR/GithubPackageManager.Mono.Cecil.Mdb.dll` | `28cb367972bdc1cd43e4006306af2fd96d37f4ed4b239ee90e1dc7237a93af7f` |
-| `ThirdParty/CoreCLR/GithubPackageManager.Mono.Cecil.Pdb.dll` | `a332332633fbcb20e8d50e49b4db7bd1557721417122cf0c5f4c42f2332391d0` |
-| `ThirdParty/CoreCLR/GithubPackageManager.Mono.Cecil.Rocks.dll` | `bf992f3dce364ebcc3200fa7832ef07e20b4e2dbc3a8a6213ce44e3d239db984` |
+| `ThirdParty/CoreCLR/GithubPackageManager.Harmony.dll` | `fd77b88724f4104440df0cf979a851d35eec75ea3a7e86297d04abe47c71aff6` |
 
 #### MIT License
 
 Copyright (c) 2017 Andreas Pardeike
 
-Copyright (c) 2020 BepInEx
-
-The CoreCLR dependencies use the same MIT terms below:
+The Harmony 2.4.2 build includes these libraries under the same MIT terms:
 
 - [MonoMod](https://github.com/MonoMod/MonoMod): Copyright (c) 2015 - 2020
   0x0ade; package metadata also credits 0x0ade and DaNike.
 - [Mono.Cecil](https://github.com/jbevain/cecil): Copyright (c) 2008 - 2015
   Jb Evain; Copyright (c) 2008 - 2011 Novell, Inc.
-- [Iced](https://github.com/icedland/iced), included in `MonoMod.Iced.dll`:
-  Copyright (C) 2018-present iced project and contributors.
+- [Iced](https://github.com/icedland/iced): Copyright (C) 2018-present iced
+  project and contributors.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

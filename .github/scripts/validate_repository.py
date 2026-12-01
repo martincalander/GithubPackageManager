@@ -193,8 +193,15 @@ def check_required_files() -> None:
             fail(f".npmignore must not exclude required attribution file: {attribution_file}")
 
 
+# Unity 7 writes these MSBuild files next to each assembly definition and does
+# not import them as assets.
+UNITY_GENERATED_PROJECT_SUFFIXES = (".gen.csproj", ".gen.props")
+
+
 def ignored_by_unity(path: Path) -> bool:
     relative = path.relative_to(ROOT)
+    if path.name.endswith(UNITY_GENERATED_PROJECT_SUFFIXES):
+        return True
     return any(part.startswith(".") or part.endswith("~") for part in relative.parts)
 
 
@@ -264,68 +271,8 @@ def check_harmony_plugin_contract() -> None:
         ),
         (
             "ThirdParty/CoreCLR/GithubPackageManager.Harmony.dll",
-            "HarmonyX 2.16.1",
-            "70e7647876b6c3d874ea99b56627a95d1dce2e1dd791981a002578a2febc9bbd",
-            "ENABLE_CORECLR",
-        ),
-        (
-            "ThirdParty/CoreCLR/GithubPackageManager.MonoMod.RuntimeDetour.dll",
-            "MonoMod.RuntimeDetour 25.3.4",
-            "c186cc37e3cc3368540d0c2857b20c4f59cd1ddfe5c58c460f69a76a3e68c42d",
-            "ENABLE_CORECLR",
-        ),
-        (
-            "ThirdParty/CoreCLR/GithubPackageManager.MonoMod.Core.dll",
-            "MonoMod.Core 1.3.4",
-            "6b06ad52612efd0534660f9ff4b68dcee685f5d604ff6ebe281f9041329c4376",
-            "ENABLE_CORECLR",
-        ),
-        (
-            "ThirdParty/CoreCLR/GithubPackageManager.MonoMod.Iced.dll",
-            "MonoMod.Iced 1.3.4",
-            "42d9fc0cc12b37a61c832fca5768f62bd4d429890d34ba5c1acc30e150a99ffe",
-            "ENABLE_CORECLR",
-        ),
-        (
-            "ThirdParty/CoreCLR/GithubPackageManager.MonoMod.Utils.dll",
-            "MonoMod.Utils 25.0.12",
-            "19f8df7d0d8ab311ad7f3a134beb82a87d4f1d26f9708b0bdd653f787dbf21a0",
-            "ENABLE_CORECLR",
-        ),
-        (
-            "ThirdParty/CoreCLR/GithubPackageManager.MonoMod.Backports.dll",
-            "MonoMod.Backports 1.1.2",
-            "b3fc7aac52ffe6579ae1009a285a3d892b167151b0e18b5c1066ccb88e8b44a4",
-            "ENABLE_CORECLR",
-        ),
-        (
-            "ThirdParty/CoreCLR/GithubPackageManager.MonoMod.ILHelpers.dll",
-            "MonoMod.ILHelpers 1.1.0",
-            "a13590452f2bdf72718f43b410f43e110f273fce57fabd58ac5043a59b9be049",
-            "ENABLE_CORECLR",
-        ),
-        (
-            "ThirdParty/CoreCLR/GithubPackageManager.Mono.Cecil.dll",
-            "Mono.Cecil 0.11.6",
-            "831dca77470d85cb6ffbea3072daa7a3df5b7c9fcfd9c3f43674a9be99d4bfcf",
-            "ENABLE_CORECLR",
-        ),
-        (
-            "ThirdParty/CoreCLR/GithubPackageManager.Mono.Cecil.Mdb.dll",
-            "Mono.Cecil.Mdb 0.11.6",
-            "28cb367972bdc1cd43e4006306af2fd96d37f4ed4b239ee90e1dc7237a93af7f",
-            "ENABLE_CORECLR",
-        ),
-        (
-            "ThirdParty/CoreCLR/GithubPackageManager.Mono.Cecil.Pdb.dll",
-            "Mono.Cecil.Pdb 0.11.6",
-            "a332332633fbcb20e8d50e49b4db7bd1557721417122cf0c5f4c42f2332391d0",
-            "ENABLE_CORECLR",
-        ),
-        (
-            "ThirdParty/CoreCLR/GithubPackageManager.Mono.Cecil.Rocks.dll",
-            "Mono.Cecil.Rocks 0.11.6",
-            "bf992f3dce364ebcc3200fa7832ef07e20b4e2dbc3a8a6213ce44e3d239db984",
+            "Harmony 2.4.2",
+            "fd77b88724f4104440df0cf979a851d35eec75ea3a7e86297d04abe47c71aff6",
             "ENABLE_CORECLR",
         ),
     )

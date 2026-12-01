@@ -143,9 +143,11 @@ Existing `0.8.1` artifacts retain the previous package name and implementation.
   deleting submodule folders as ordinary embedded packages; verified submodules
   use the dedicated removal action.
 - Select patching libraries by Editor runtime. Mono preserves the original
-  Harmony 2.4.1 binary; CoreCLR uses eleven original upstream HarmonyX 2.16.1,
-  MonoMod, and Mono.Cecil 0.11.6 DLLs with pinned provenance. Imports remain
-  Editor-only with explicit assembly references.
+  Harmony 2.4.1 binary; CoreCLR uses the original Harmony 2.4.2 `net10.0`
+  binary with pinned provenance. Both match the builds Minimal Editor ships, so
+  the two packages compile together on Unity 7000.0.0a23, which references
+  every Editor plugin from one MSBuild project. Imports remain Editor-only with
+  explicit assembly references.
 
 ### Removed
 

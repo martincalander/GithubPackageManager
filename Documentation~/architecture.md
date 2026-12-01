@@ -289,12 +289,14 @@ version gates, and prior validation of the legacy implementation do not establis
 a new release claim for the current design.
 
 Mono retains the byte-identical Harmony 2.4.1 `net472` DLL under
-`!ENABLE_CORECLR`. CoreCLR retains eleven original upstream DLLs under
-`ENABLE_CORECLR`: HarmonyX 2.16.1, its pinned MonoMod dependencies, and the
-complete Mono.Cecil 0.11.6 set: Cecil, Mdb, Pdb, and Rocks. Imports remain
-Editor-only with explicit references. Provenance and audited hashes are pinned
-in `.github/scripts/coreclr_harmony_artifacts.json` and
-[Third Party Notices](../Third%20Party%20Notices.md).
+`!ENABLE_CORECLR`. CoreCLR uses the original Harmony 2.4.2 `net10.0` DLL under
+`ENABLE_CORECLR`, which already contains the MonoMod and Mono.Cecil code it
+needs. Both builds are byte-identical to the ones Minimal Editor ships. Unity
+7000.0.0a23 references every Editor plugin from one MSBuild entry-point project,
+so two packages that ship different `0Harmony` assemblies cannot compile
+together. Imports remain Editor-only with explicit references. Provenance and
+audited hashes are pinned in `.github/scripts/coreclr_harmony_artifacts.json`
+and [Third Party Notices](../Third%20Party%20Notices.md).
 
 ## Safety Boundaries
 
