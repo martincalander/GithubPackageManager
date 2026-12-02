@@ -25,8 +25,12 @@ The equivalent entry in `Packages/manifest.json` is:
 
 Merge this entry into the existing manifest rather than replacing unrelated
 dependencies. Git must be available to the Unity Editor process. `main` follows
-the current upstream branch. Keep `enableLockFile` set to `false` in this
-workspace and leave `Packages/packages-lock.json` untracked.
+the current upstream branch. Keep `enableLockFile` set to `true` in this
+workspace and leave `Packages/packages-lock.json` untracked. With the lock file
+off, Unity 7 alpha 23 unpacks every Git package again on each open and the
+startup compile often fails. The lock file holds the package on the commit it
+resolved; **Window > Package Management > Update Git Packages** moves it to
+the newest one.
 
 ## Install from OpenUPM
 
