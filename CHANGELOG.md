@@ -18,6 +18,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Add exact Unity `7000.0.0b1` beta compatibility. Other Unity 7 betas stay
+  outside the version gate until they are verified.
 - Rename the GitHub repository to `martincalander/GithubPackageManager` and
   update the installation links.
 

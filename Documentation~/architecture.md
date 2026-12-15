@@ -270,12 +270,13 @@ package resolution, including when setup or another cleanup action fails.
 
 The version gate retains exact Unity `6000.3.22f1`, Unity `6000.5.*f1` final
 releases, exact `6000.6.0f1` and `6000.6.2f1`, exact `6000.7.0b1` and
-`6000.7.0b2` betas. It also admits canonical `7000.0.0a*` alpha revisions with
-a positive integer suffix without leading zeros. Empty, zero, overflowing,
-non-ASCII, or otherwise malformed suffixes are rejected. Other Unity 7 release
-channels, minor versions, and patch versions remain outside this gate, as do
-Unity `6000.4` and other `6000.6` releases. The manifest's `6000.3.22f1` minimum
-cannot encode this complete policy.
+`6000.7.0b2` betas, and the exact `7000.0.0b1` beta. It also admits canonical
+`7000.0.0a*` alpha revisions with a positive integer suffix without leading
+zeros. Empty, zero, overflowing, non-ASCII, or otherwise malformed suffixes are
+rejected. Other Unity 7 betas, release channels, minor versions, and patch
+versions remain outside this gate, as do Unity `6000.4` and other `6000.6`
+releases. The manifest's `6000.3.22f1` minimum cannot encode this complete
+policy.
 
 Passing the version gate allows the independently guarded native features to
 check their required runtime contracts. It does not bypass reflection, Harmony,

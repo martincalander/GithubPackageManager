@@ -35,7 +35,8 @@ namespace MartinCalander.GithubPackageManager.Editor
             }
 
             if (string.Equals(unityVersion, "6000.7.0b1", StringComparison.Ordinal) ||
-                string.Equals(unityVersion, "6000.7.0b2", StringComparison.Ordinal))
+                string.Equals(unityVersion, "6000.7.0b2", StringComparison.Ordinal) ||
+                string.Equals(unityVersion, "7000.0.0b1", StringComparison.Ordinal))
                 return true;
 
             int finalMarker = unityVersion.IndexOf('f');

@@ -98,10 +98,10 @@ commits, Unity versions, platforms, checks, and untested targets.
 
 The compatibility gate retains exact Unity `6000.3.22f1`, Unity `6000.5.*f1`
 final releases, exact `6000.6.0f1` and `6000.6.2f1`, exact `6000.7.0b1` and
-`6000.7.0b2` betas. All `7000.0.0a*` alpha revisions are eligible when `*` is
-a positive integer without leading zeros. For example, `7000.0.0a11` and
-`7000.0.0a12` pass the version gate, while `7000.0.0a0`, `7000.0.0a011`, and
-`7000.1.0a1` do not.
+`6000.7.0b2` betas, and the exact `7000.0.0b1` beta. All `7000.0.0a*` alpha
+revisions are eligible when `*` is a positive integer without leading zeros.
+For example, `7000.0.0a11` and `7000.0.0a12` pass the version gate, while
+`7000.0.0a0`, `7000.0.0a011`, and `7000.1.0a1` do not.
 
 Each native feature independently checks its required Package Manager APIs at
 runtime. A changed or missing API disables the affected feature. Alpha eligibility

@@ -15,9 +15,10 @@ published `0.8.1` artifacts still contain that implementation.
 ## Development Prerequisites
 
 - Exact Unity `6000.3.22f1`, a Unity `6000.5.*f1` final release, exact
-  `6000.6.0f1` or `6000.6.2f1`, exact `6000.7.0b1` or `6000.7.0b2` beta, or a
-  canonical `7000.0.0a*` alpha with a positive integer suffix. Alpha revisions
-  pass the version gate but still require each feature's runtime API checks.
+  `6000.6.0f1` or `6000.6.2f1`, exact `6000.7.0b1` or `6000.7.0b2` beta, exact
+  `7000.0.0b1` beta, or a canonical `7000.0.0a*` alpha with a positive integer
+  suffix. Alpha revisions pass the version gate but still require each
+  feature's runtime API checks.
 - Git for preparing test repositories and managing the checkout.
 - Python 3 and Node.js for repository, Markdown, and packaging checks.
 
@@ -134,6 +135,15 @@ Do not open a public issue for a vulnerability. Follow [SECURITY.md](SECURITY.md
 Github Package Manager was created by Martin Calander. Contributors retain
 authorship of their contributions; the combined project is distributed under
 the [MIT License](../LICENSE.md).
+
+## Unity 7000.0.0b1 Verification on 2026-12-15
+
+The version gate now admits exact Unity `7000.0.0b1` (`6a6fc7a3751b`). On macOS
+ARM64 with CoreCLR, the package compiled and all 120
+`PackageManagerCompatibility` tests passed in a batch mode Editor. Before the
+gate change, 17 tests in that category failed, all because of the version
+check. The full test assembly, a windowed Editor, Windows, Linux, and other
+Unity 7 betas were not tested.
 
 ## Release Lifecycle Test Correction on 2026-11-08
 
