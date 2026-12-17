@@ -16,9 +16,9 @@ published `0.8.1` artifacts still contain that implementation.
 
 - Exact Unity `6000.3.22f1`, a Unity `6000.5.*f1` final release, exact
   `6000.6.0f1` or `6000.6.2f1`, exact `6000.7.0b1` or `6000.7.0b2` beta, exact
-  `7000.0.0b1` beta, or a canonical `7000.0.0a*` alpha with a positive integer
-  suffix. Alpha revisions pass the version gate but still require each
-  feature's runtime API checks.
+  `7000.0.0b1` or `7000.0.0b2` beta, or a canonical `7000.0.0a*` alpha with a
+  positive integer suffix. Alpha revisions pass the version gate but still
+  require each feature's runtime API checks.
 - Git for preparing test repositories and managing the checkout.
 - Python 3 and Node.js for repository, Markdown, and packaging checks.
 
@@ -144,6 +144,14 @@ ARM64 with CoreCLR, the package compiled and all 120
 gate change, 17 tests in that category failed, all because of the version
 check. The full test assembly, a windowed Editor, Windows, Linux, and other
 Unity 7 betas were not tested.
+
+## Unity 7000.0.0b2 Verification on 2026-12-17
+
+The version gate now admits exact Unity `7000.0.0b2` (`60b2a45256de`). On macOS
+ARM64 with CoreCLR, the package compiled and all 121
+`PackageManagerCompatibility` tests passed in a batch mode Editor. The full
+test assembly, a windowed Editor, Windows, Linux, and later Unity 7 betas were
+not tested.
 
 ## Release Lifecycle Test Correction on 2026-11-08
 

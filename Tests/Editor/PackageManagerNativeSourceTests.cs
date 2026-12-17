@@ -78,6 +78,7 @@ namespace MartinCalander.GithubPackageManager.Editor.Tests
         [TestCase("7000.0.1a7", false)]
         [TestCase("7000.1.0a7", false)]
         [TestCase("7000.0.0b1", true)]
+        [TestCase("7000.0.0b2", true)]
         [TestCase("7000.0.0b7", false)]
         [TestCase("7000.0.0f1", false)]
         [TestCase("07000.0.0a7", false)]
