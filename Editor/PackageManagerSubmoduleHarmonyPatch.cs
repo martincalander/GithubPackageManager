@@ -300,7 +300,9 @@ namespace MartinCalander.GithubPackageManager.Editor
             if (!MustBlockRemoval(__0, PackageManagerPackageStatus.ShouldBlockEmbeddedRemoval))
                 return true;
             __result = false;
-            if (PackageManagerSubmoduleActions.RequestRemoval(__0))
+            // Cached status only routes the click to submodule removal, which revalidates everything before mutation.
+            // Plain clones and unverified checkouts stay blocked and get the manual Git guidance instead.
+            if (TryGetStatus(__0, out _) && PackageManagerSubmoduleActions.RequestRemoval(__0))
                 return false;
             EditorUtility.DisplayDialog("Manage this checkout with Git",
                 "This package is a Git checkout, or its submodule status could not be verified. " +

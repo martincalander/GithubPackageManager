@@ -23,6 +23,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Rename the GitHub repository to `martincalander/GithubPackageManager` and
   update the installation links.
 
+### Fixed
+
+- Removing a plain Git clone, or a checkout whose submodule status cannot be
+  verified, now shows the **Manage this checkout with Git** guidance instead of
+  offering submodule removal that would then fail validation. Removal stays
+  blocked in both cases.
+
 ## [0.9.0] - 2026-11-08
 
 Github Package Manager now provides installed package status, sources, direct submodule
