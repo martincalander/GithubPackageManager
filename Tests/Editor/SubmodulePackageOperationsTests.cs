@@ -230,6 +230,18 @@ namespace MartinCalander.GithubPackageManager.Editor.Tests
         }
 
         [Test]
+        public void IgnoredDestinationIsRefusedBeforeTheCheckoutMoves()
+        {
+            File.WriteAllText(Path.Combine(project, ".gitignore"), "/Packages/*\n!/Packages/manifest.json\n");
+
+            Exception exception = Assert.Catch(() => operations.Install(remote));
+
+            Assert.That(exception.Message, Does.Contain("Git ignore rules exclude " + RelativePath));
+            Assert.That(Directory.Exists(packagePath), Is.False);
+            Assert.That(File.Exists(Path.Combine(project, ".gitmodules")), Is.False);
+        }
+
+        [Test]
         public void InstalledPackageIdentityBlocksADuplicateWithoutAnEmbeddedFolderOrManifestEntry()
         {
             var service = new SubmodulePackageOperations(project, allowLocalSources: true, installedPackageNames: new[] { Name });
@@ -541,6 +553,60 @@ namespace MartinCalander.GithubPackageManager.Editor.Tests
             Assert.That(Git(project, "ls-files", "--stage", "--", RelativePath), Does.StartWith("160000 " + head + " 0"));
         }
 
+        [TestCase("hook")]
+        [TestCase("filter")]
+        public void UpdateReportsTheActualStateWhenGitFailsDuringTheCheckout(string failure)
+        {
+            InstallAndCommit();
+            string head = Git(packagePath, "rev-parse", "HEAD").Trim();
+            if (failure == "hook")
+            {
+                // Git completes the checkout and still fails when this hook does.
+                string hooks = Path.Combine(sandbox, "hooks");
+                string hook = Path.Combine(hooks, "post-checkout");
+                Directory.CreateDirectory(hooks);
+                File.WriteAllText(hook, "#!/bin/sh\nexit 1\n");
+                if (Path.DirectorySeparatorChar != '\\')
+                    Run(hooks, "chmod", "+x", hook);
+                Git(packagePath, "config", "core.hooksPath", hooks.Replace('\\', '/'));
+            }
+            else
+            {
+                // Git writes some files and then stops, leaving HEAD on the previous commit.
+                Git(packagePath, "config", "filter.broken.smudge", "false");
+                Git(packagePath, "config", "filter.broken.required", "true");
+                File.WriteAllText(Path.Combine(source, ".gitattributes"), "*.bin filter=broken\n");
+                File.WriteAllText(Path.Combine(source, "data.bin"), "Filtered content\n");
+            }
+            File.WriteAllText(Path.Combine(source, "content.txt"), "Updated package content\n");
+            PublishSource();
+
+            Exception exception = Assert.Catch(() => operations.Update(Name, packagePath));
+
+            Assert.That(exception.Message, Does.Contain(failure == "hook"
+                ? "restored to " + head : "left for review; its previous revision was " + head));
+            Assert.That(Git(packagePath, "rev-parse", "HEAD").Trim(), Is.EqualTo(head));
+            Assert.That(Git(packagePath, "status", "--porcelain").Length == 0, Is.EqualTo(failure == "hook"));
+            Assert.That(Git(project, "ls-files", "--stage", "--", RelativePath), Does.StartWith("160000 " + head + " 0"));
+        }
+
+        [Test]
+        public void SubmoduleWithARelativeUrlCanBeUpdatedAndRemoved()
+        {
+            InstallAndCommit();
+            string registration = Git(project, "config", "--file", ".gitmodules", "--name-only", "--get-regexp", "^submodule\\..*\\.url$").Trim();
+            Assert.That(Git(project, "config", "--local", "--get", registration).Trim(), Is.EqualTo(remote));
+            Git(project, "config", "--file", ".gitmodules", registration, "../remote.git");
+            CommitAll(project);
+            File.WriteAllText(Path.Combine(source, "content.txt"), "Updated package content\n");
+            PublishSource();
+
+            Assert.That(operations.Update(Name, packagePath).Changed, Is.True);
+            operations.Remove(Name, packagePath);
+
+            Assert.That(Directory.Exists(packagePath), Is.False);
+        }
+
         [Test]
         public void UpdateRefusesAGitlinkChangedBeforeTheCheckoutMoves()
         {
@@ -803,6 +869,22 @@ namespace MartinCalander.GithubPackageManager.Editor.Tests
 
             Assert.That(Git(packagePath, "rev-parse", reference).Trim(), Is.EqualTo(preserved));
             Assert.That(Git(project, "ls-files", "--stage", "--", RelativePath), Does.StartWith("160000 "));
+        }
+
+        [Test]
+        public void RemovalAcceptsAPublishedTagOutsideEveryBranch()
+        {
+            Git(source, "checkout", "--quiet", "--detach");
+            File.WriteAllText(Path.Combine(source, "content.txt"), "Release content\n");
+            CommitAll(source);
+            Git(source, "tag", "v1.0.0");
+            Git(source, "push", "--quiet", remote, "v1.0.0");
+            InstallAndCommit();
+            Assert.That(Git(packagePath, "branch", "--remotes", "--contains", "v1.0.0"), Is.Empty);
+
+            operations.Remove(Name, packagePath);
+
+            Assert.That(Directory.Exists(packagePath), Is.False);
         }
 
         [Test]

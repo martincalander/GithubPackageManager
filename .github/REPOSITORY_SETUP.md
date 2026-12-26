@@ -23,8 +23,9 @@ Protect `main` with:
   is available;
 - [ ] stale approvals dismissed when new commits are pushed;
 - [ ] conversation resolution required;
-- [ ] `Required sanity gate` required from the **Sanity Checks** workflow, with
-  GitHub Actions selected as the expected source;
+- [ ] once hosted CI is restored, `Required sanity gate` required from the
+  **Sanity Checks** workflow, with GitHub Actions selected as the expected
+  source;
 - [ ] force pushes and branch deletion blocked;
 - [ ] administrator bypass limited to emergencies.
 

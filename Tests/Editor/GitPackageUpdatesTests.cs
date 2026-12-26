@@ -96,6 +96,7 @@ namespace MartinCalander.GithubPackageManager.Editor.Tests
 
             Assert.That(outcome.Failed, Is.True);
             Assert.That(outcome.Changed, Is.Zero);
+            Assert.That(outcome.Summary, Does.StartWith("Checked 3 Git packages. No package was updated."));
             Assert.That(outcome.Summary, Does.Contain("com.example.errors: Clone failed."));
             Assert.That(outcome.Summary, Does.Contain("com.example.missing is no longer resolved from Git."));
             Assert.That(outcome.Summary, Does.Contain("com.example.replaced is no longer resolved from Git."));

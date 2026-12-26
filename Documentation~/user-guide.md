@@ -95,7 +95,7 @@ Only fast-forward updates of clean checkouts are made. Local changes,
 untracked or ignored files, commits that are not on the tracked branch, a
 checkout that differs from the parent gitlink, and ambiguous Git registration
 block the update. A newer revision that declares a different package name or
-adds nested submodules is refused. If staging fails after the checkout moved,
+adds nested submodules is refused. If a later step fails after the checkout moved,
 a clean checkout is restored to its previous commit; otherwise the checkout is
 left for review and the previous commit is reported. A package that is already
 current is reported without changes.

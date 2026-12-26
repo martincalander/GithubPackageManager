@@ -100,10 +100,8 @@ reload. Record the exact Unity version, platform, test selection, and skipped
 checks in the pull request. A local result does not establish release evidence
 for another commit, artifact, Unity version, or platform.
 
-CI runs license-free structure, Markdown, archive, and portability checks on
-pull requests and pushes to `main`. Hosted workflows do not launch Unity or run
-EditMode tests. Branch protection requires **Required sanity gate**, including
-the Linux, macOS, and Windows portability matrix.
+The repository has no hosted CI for now; its workflows were removed on
+2026-11-14. Run the relevant checks locally and report them in the pull request.
 
 ## Pull Request Checklist
 

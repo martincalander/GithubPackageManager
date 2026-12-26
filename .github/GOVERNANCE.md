@@ -63,11 +63,12 @@ before opening the normal public discussion.
 ## Change Approval
 
 - Changes normally enter `main` through a pull request.
-- Required CI checks must pass before merge.
+- The local checks that cover the change must pass before merge. There is no
+  hosted CI for now.
 - Code changes should receive an independent maintainer review when one is
   available.
 - When the project has only one active maintainer, the project lead may merge
-  after required CI passes and must record the verification performed in the
+  after those checks pass and must record the verification performed in the
   pull request.
 - Authors do not approve their own changes.
 - Force pushes to protected branches and rewriting published release tags are

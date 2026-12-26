@@ -348,7 +348,8 @@ namespace MartinCalander.GithubPackageManager.Editor
 
         private static void RefreshPostfix(object __0)
         {
-            if (PackageManagerSubmoduleNativePage.IsGitHubPage(__0))
+            // A failed status read stays until something asks for a new one, on any page.
+            if (PackageManagerSubmoduleNativePage.IsGitHubPage(__0) || PackageManagerPackageStatus.Error.Length != 0)
                 PackageManagerPackageStatus.Refresh();
         }
 

@@ -96,7 +96,7 @@ namespace MartinCalander.GithubPackageManager.Editor
             }
             string count = before.Count + (before.Count == 1 ? " Git package" : " Git packages");
             string summary = moved.Count == 0
-                ? "Checked " + count + ". All are already at the latest commit."
+                ? "Checked " + count + (problems.Count == 0 ? ". All are already at the latest commit." : ". No package was updated.")
                 : "Checked " + count + ". Updated " + moved.Count + ":\n" + string.Join("\n", moved);
             if (problems.Count != 0)
                 summary += "\nProblems:\n" + string.Join("\n", problems);

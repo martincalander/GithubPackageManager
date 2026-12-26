@@ -46,13 +46,19 @@ namespace MartinCalander.GithubPackageManager.Editor
                 string destination = null;
                 try
                 {
-                    var arguments = new List<string> { "clone", "--no-recurse-submodules" };
+                    var arguments = new List<string> { "clone", "--no-recurse-submodules", "--origin", "origin" };
                     if (branch.Length != 0)
                         arguments.AddRange(new[] { "--branch", branch });
                     arguments.AddRange(new[] { "--", repository, checkout });
                     Git(root, token, arguments.ToArray());
                     if (branch.Length == 0)
-                        branch = Git(checkout, token, "symbolic-ref", "--short", "HEAD").Trim();
+                    {
+                        // The short form becomes "heads/main" when a tag has the same name as the branch.
+                        const string heads = "refs/heads/";
+                        branch = Git(checkout, token, "symbolic-ref", "HEAD").Trim();
+                        if (branch.StartsWith(heads, StringComparison.Ordinal))
+                            branch = branch.Substring(heads.Length);
+                    }
                     Git(checkout, token, "show-ref", "--verify", "refs/remotes/origin/" + branch);
                     RejectNestedSubmodules(checkout, token);
                     string name = PackageManifestDocument.Read(Path.Combine(checkout, "package.json")).ValidatePackage();
@@ -221,11 +227,9 @@ namespace MartinCalander.GithubPackageManager.Editor
                 RequireUnchangedIndex(relative, indexBefore, token);
                 ValidateRegistration(packageName, resolvedPath, token);
                 RequireCleanCheckout(resolvedPath, token);
-                bool moved = false;
                 try
                 {
                     Git(resolvedPath, token, "checkout", "--quiet", "--detach", target);
-                    moved = true;
                     beforeStep?.Invoke("update.before-stage");
                     if (Git(resolvedPath, token, "rev-parse", "--verify", "HEAD").Trim() != target)
                         throw new InvalidOperationException("Git did not move the checkout to the updated revision.");
@@ -239,8 +243,7 @@ namespace MartinCalander.GithubPackageManager.Editor
                 }
                 catch (Exception exception)
                 {
-                    string state = moved ? RestoreRevision(resolvedPath, relative, indexBefore, previous, target) :
-                        "The checkout was not changed. ";
+                    string state = RestoreRevision(resolvedPath, relative, indexBefore, previous, target);
                     throw new InvalidOperationException("Submodule update did not finish. " + state + exception.Message, exception);
                 }
             }
@@ -296,14 +299,24 @@ namespace MartinCalander.GithubPackageManager.Editor
         private string RestoreRevision(string path, string relative, string indexBefore, string previous, string target)
         {
             // Restore only the state this operation created: an unstaged, clean move from the verified revision.
+            // Git can fail after it moved HEAD or wrote files, so read the result instead of its exit code.
+            string CleanHead() =>
+                Git(path, CancellationToken.None, "status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching").Length == 0
+                    ? Git(path, CancellationToken.None, "rev-parse", "--verify", "HEAD").Trim() : null;
             try
             {
-                if (Git(root, CancellationToken.None, "ls-files", "--stage", "-z", "--", relative) == indexBefore &&
-                    Git(path, CancellationToken.None, "rev-parse", "--verify", "HEAD").Trim() == target &&
-                    Git(path, CancellationToken.None, "status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching").Length == 0)
+                if (Git(root, CancellationToken.None, "ls-files", "--stage", "-z", "--", relative) == indexBefore)
                 {
-                    Git(path, CancellationToken.None, "checkout", "--quiet", "--detach", previous);
-                    return "The checkout was restored to " + previous + ". ";
+                    string head = CleanHead();
+                    if (head == previous)
+                        return "The checkout was not changed. ";
+                    if (head == target)
+                    {
+                        try { Git(path, CancellationToken.None, "checkout", "--quiet", "--detach", previous); }
+                        catch (InvalidOperationException) { /* A checkout hook can fail after a complete checkout. */ }
+                        if (CleanHead() == previous)
+                            return "The checkout was restored to " + previous + ". ";
+                    }
                 }
             }
             catch (Exception) { /* Report the retained state below. */ }
@@ -313,6 +326,9 @@ namespace MartinCalander.GithubPackageManager.Editor
         private void RequireRegisteredOrigin(string registration, string path, CancellationToken token)
         {
             string repository = Git(root, token, "config", "--no-includes", "--file", ".gitmodules", "--get", "submodule." + registration + ".url").Trim();
+            // Git resolves a relative URL against the project's own remote and stores the result locally.
+            if (repository.StartsWith("./", StringComparison.Ordinal) || repository.StartsWith("../", StringComparison.Ordinal))
+                repository = GitAllowMissing(root, token, "config", "--local", "--get", "submodule." + registration + ".url").Trim();
             string origin = Git(path, token, "config", "--get", "remote.origin.url").Trim();
             if (!string.Equals(repository, origin, StringComparison.Ordinal))
                 throw new InvalidOperationException("The submodule origin does not match .gitmodules. Review its repository identity with Git.");
@@ -377,7 +393,14 @@ namespace MartinCalander.GithubPackageManager.Editor
             // Fetch only this repository. A stale local remote-tracking ref cannot prove publication.
             Git(path, token, "fetch", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*");
             if (Git(path, token, "rev-list", "--max-count=1", "HEAD", "--all", "--not", "--remotes=origin").Length != 0)
-                throw new InvalidOperationException("The submodule contains commits that are not published on origin. Push or preserve every local branch before removing it.");
+            {
+                // A release tag can point to a commit outside every branch. Read origin's tags into a separate
+                // namespace so a tag that exists only locally, or was moved locally, still counts as unpublished.
+                const string publishedTags = "refs/github-package-manager/published-tags/";
+                Git(path, token, "fetch", "--prune", "--no-tags", "origin", "+refs/tags/*:" + publishedTags + "*");
+                if (Git(path, token, "rev-list", "--max-count=1", "HEAD", "--all", "--not", "--remotes=origin", "--glob=" + publishedTags + "*").Length != 0)
+                    throw new InvalidOperationException("The submodule contains commits that are not published on origin. Push or preserve every local branch and tag before removing it.");
+            }
             ValidateRegistration(name, path, token);
             RequireCleanCheckout(path, token);
             string manifestPath = Path.Combine(root, "Packages", "manifest.json");
@@ -451,6 +474,8 @@ namespace MartinCalander.GithubPackageManager.Editor
                 throw new InvalidOperationException("This package is already listed in the project manifest. Remove that installation before adding it as a submodule.");
             if (Git(root, token, "ls-files", "--stage", "--", Relative(name)).Length != 0)
                 throw new InvalidOperationException("Git already tracks the package destination.");
+            if (GitAllowMissing(root, token, "check-ignore", "--", Relative(name) + "/").Length != 0)
+                throw new InvalidOperationException("The project's Git ignore rules exclude " + Relative(name) + ". Allow that folder before adding the package as a submodule.");
             foreach (var registration in ReadRegistrations(token))
                 if (string.Equals(registration.Value, Relative(name), StringComparison.OrdinalIgnoreCase) || registration.Key == Relative(name))
                     throw new InvalidOperationException("A submodule registration already uses this package destination.");
@@ -601,9 +626,23 @@ namespace MartinCalander.GithubPackageManager.Editor
         private string Git(string directory, CancellationToken token, params string[] arguments) => RunGit(directory, token, false, arguments);
         private string GitAllowMissing(string directory, CancellationToken token, params string[] arguments) => RunGit(directory, token, true, arguments);
 
+        private static bool UsesNetwork(string command) => command is "clone" or "fetch" or "ls-remote" or "submodule";
+
+        // GIT_SSH_COMMAND overrides core.sshCommand, so keep the user's OpenSSH command and only add batch mode.
+        // Other SSH programs do not accept that option; null leaves Git to run the configured command.
+        internal static string BatchSshCommand(string configured)
+        {
+            if (string.IsNullOrEmpty(configured))
+                return "ssh -oBatchMode=yes";
+            return Regex.IsMatch(configured, @"\A(?:""(?:[^""]*[\\/])?ssh(?:\.exe)?""|'(?:[^']*[\\/])?ssh(?:\.exe)?'|(?:[^\s""']*[\\/])?ssh(?:\.exe)?)(?:\s|\z)", RegexOptions.IgnoreCase)
+                ? configured + " -oBatchMode=yes" : null;
+        }
+
         private string RunGit(string directory, CancellationToken token, bool allowMissing, string[] arguments)
         {
             token.ThrowIfCancellationRequested();
+            string sshCommand = UsesNetwork(arguments[0])
+                ? BatchSshCommand(RunGit(directory, token, true, new[] { "config", "--get", "core.sshCommand" }).Trim()) : null;
             var all = new List<string> { "-c", "protocol.file.allow=" + (allowLocalSources ? "always" : "never"), "-c", "core.quotepath=false" };
             all.AddRange(arguments);
             var process = new Process();
@@ -615,7 +654,9 @@ namespace MartinCalander.GithubPackageManager.Editor
                 {
                     WorkingDirectory = directory, UseShellExecute = false, CreateNoWindow = true,
                     RedirectStandardOutput = true, RedirectStandardError = true,
-                    StandardOutputEncoding = new UTF8Encoding(false, true), StandardErrorEncoding = new UTF8Encoding(false, true)
+                    StandardOutputEncoding = new UTF8Encoding(false, true),
+                    // Servers can send messages in any encoding, and only their presence matters here.
+                    StandardErrorEncoding = new UTF8Encoding(false)
                 };
                 var inherited = new List<string>();
                 foreach (string key in process.StartInfo.EnvironmentVariables.Keys)
@@ -624,7 +665,10 @@ namespace MartinCalander.GithubPackageManager.Editor
                 foreach (string key in inherited)
                     process.StartInfo.EnvironmentVariables.Remove(key);
                 process.StartInfo.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";
-                process.StartInfo.EnvironmentVariables["GIT_SSH_COMMAND"] = "ssh -oBatchMode=yes";
+                // An empty value also stops Git from falling back to core.askPass and SSH_ASKPASS dialogs.
+                process.StartInfo.EnvironmentVariables["GIT_ASKPASS"] = string.Empty;
+                if (sshCommand != null)
+                    process.StartInfo.EnvironmentVariables["GIT_SSH_COMMAND"] = sshCommand;
                 process.Start();
                 output = Task.Run(() => ReadBounded(process.StandardOutput));
                 error = Task.Run(() => ReadBounded(process.StandardError));

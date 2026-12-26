@@ -29,6 +29,23 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   verified, now shows the **Manage this checkout with Git** guidance instead of
   offering submodule removal that would then fail validation. Removal stays
   blocked in both cases.
+- When Git fails during **Update**, read the checkout's actual state instead of
+  assuming that nothing moved. A failing checkout hook now leads to a verified
+  restore, and a partly written checkout is reported for review.
+- Allow **Remove** when a published tag points to a commit outside every branch.
+  Tags that exist only locally still block it.
+- Allow **Update** and **Remove** for submodules registered with a relative URL.
+- Refuse an install whose destination is excluded by the project's ignore rules
+  before the package is moved into `Packages/`.
+- Use the SSH command from `core.sshCommand` for submodule operations instead of
+  overriding it, and stop Git from opening askpass dialogs.
+- Install repositories that have a tag named like their default branch, and
+  ignore a custom default remote name in the user's Git configuration.
+- Package Manager's refresh button retries a failed submodule status read on
+  every page, not only on **Sources > GitHub**.
+- **Update Git Packages** no longer says that every package is current when some
+  of them could not be fetched.
+- Tolerate Git and SSH messages that are not valid UTF-8.
 
 ## [0.9.0] - 2026-11-08
 

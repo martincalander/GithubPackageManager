@@ -818,7 +818,7 @@ namespace MartinCalander.GithubPackageManager.Editor
                     WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
                     RedirectStandardOutput = true, RedirectStandardError = true,
                     StandardOutputEncoding = new UTF8Encoding(false, true),
-                    StandardErrorEncoding = new UTF8Encoding(false, true)
+                    StandardErrorEncoding = new UTF8Encoding(false)
                 };
                 var inheritedGitVariables = new List<string>();
                 foreach (string key in process.StartInfo.EnvironmentVariables.Keys)

@@ -216,14 +216,21 @@ clean checkout. It fetches only the tracked branch, recorded in `.gitmodules` or
 read from the remote default branch, and accepts only a fast-forward. The new
 revision must keep the package name and add no nested submodules. The parent
 `.gitmodules`, gitlink, and checkout are rechecked immediately before the
-checkout moves. The update stages only the package gitlink. If a later step
-fails before staging, the operation restores the previous revision when the
-checkout is still clean at the fetched commit; otherwise it reports the previous
-revision for review.
+checkout moves. The update stages only the package gitlink. If the checkout or a
+later step fails before staging, the operation reads the actual revision and
+local state, because Git can fail after it moved the checkout or wrote files. It
+restores the previous revision when the checkout is still clean at the fetched
+commit; otherwise it reports the previous revision for review.
+
+A relative registered URL is compared with the resolved URL that Git stored in
+the project's local configuration, since the submodule's origin always holds the
+resolved form.
 
 Removal starts from the selected installed package, but independently verifies
 its path, package manifest, parent gitlink, registration, Git directory, local
-state, and publication before changing anything. It removes a same-name direct
+state, and publication before changing anything. Commits count as published when
+origin has them on a branch, or on a tag read from origin during the check. It
+removes a same-name direct
 dependency from `Packages/manifest.json` as well as the submodule, preventing a
 shadowed dependency from reinstalling the package. Local work and ambiguous
 ownership block removal. The verified checkout is moved into a unique
@@ -299,6 +306,12 @@ together. Imports remain Editor-only with explicit references. Provenance and
 audited hashes are pinned in `.github/scripts/coreclr_harmony_artifacts.json`
 and [Third Party Notices](../Third%20Party%20Notices.md).
 
+After a code reload, Unity 7 can log that an assembly load context was not
+unloaded. Harmony 2.4.2 hooks the runtime's JIT compiler the first time it
+patches a method and never removes that hook, so its code has to stay loaded.
+Do not release it by removing Harmony's `AssemblyResolve` handlers: the next JIT
+compilation then calls unloaded code and the Editor crashes.
+
 ## Safety Boundaries
 
 - Keep installed-state discovery read-only. Only explicit package actions may
@@ -328,5 +341,5 @@ Assembly enumeration used by compatibility tests lives in the test assembly.
 It keeps the Mono/CoreCLR distinction without adding test-only helpers to the
 production Editor assembly.
 
-The retired bootstrap installer and its tooling remain on `legacy`; current CI
-and release checks cover the UPM package.
+The retired bootstrap installer and its tooling remain on `legacy`; current
+repository and release checks cover the UPM package.

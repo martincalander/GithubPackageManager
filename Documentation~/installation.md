@@ -83,8 +83,8 @@ git submodule add -b main https://github.com/martincalander/GithubPackageManager
 
 This creates an editable embedded package. Review and commit the `.gitmodules`
 entry and package gitlink in the parent project. The parent gitlink pins the
-actual commit; the branch setting does not update it automatically. Use Git to
-update the checkout later. Once installed, Package Manager can remove it safely.
+actual commit; the branch setting does not update it automatically. Once
+installed, Package Manager can update and remove it safely.
 
 If the package is already installed, use Unity or Git to change that existing
 installation first. Do not create a second copy with the same package ID.
@@ -160,9 +160,10 @@ let Unity finish importing and refresh Package Manager.
 ## Update or Remove
 
 Use Package Manager to update or remove an ordinary UPM installation of this
-package. If installed as a submodule, use Git to change its revision. Use
-Package Manager **Remove** to remove the submodule package and Git registration
-together, then review and commit the parent changes.
+package. If installed as a submodule, choose **Update** from its **Manage** menu
+to move it to the latest commit of its branch, or use Git to select another
+revision. Use Package Manager **Remove** to remove the submodule package and Git
+registration together. Review and commit the parent changes afterwards.
 
 The extension still blocks Unity's raw embedded-folder deletion for unverified
 Git checkouts. Its submodule removal action requires clean, published work.
